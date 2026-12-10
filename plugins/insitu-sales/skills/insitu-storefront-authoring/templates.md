@@ -1,20 +1,18 @@
 # Maintained skin source
 
-## Available source
+## Choose a skin
 
-| Skin      | Source archive                                                                                 |
-| --------- | ---------------------------------------------------------------------------------------------- |
-| `default` | https://storage.googleapis.com/insitusalesfront-skin-templates/templates/default/source.tar.gz |
-
-Only the listed skin is available. Do not invent other skin URLs or list the bucket. Downloads are public; bucket listing is private. This archive supplies editable source and assets with the shared business core, not a company deployment or a compiled storefront.
-
-The stable URL serves the current release. GCS Object Versioning retains previous generations; record the response's `x-goog-generation` and the archive's SHA-256 with the local source. A generation-specific download uses the same URL with `?generation=<generation>`. Do not assume a later download from the stable URL has identical bytes.
+Call `listStorefrontSkins` over the authenticated connector. Present the names and descriptions returned. Select the requested skin ID. Each skin has one current revision. Compare it with the local manifest when the user asks about updates. Keep existing customizations unless the user requests changes.
 
 ## Download and adapt
 
-Download over HTTPS without credentials, retaining response headers. If unavailable, report the blocker rather than substituting an unverified source. Inspect archive entries before extraction: reject absolute or parent-traversing paths, duplicate paths, links, and special files. Extract into a new empty directory without overwriting existing work. Do not start downloaded scripts during extraction.
+Call `getStorefrontSkinSource` with the skin ID immediately before downloading. Verify that downloadUrl equals `https://api.insitusales.com/api/v1/b2b-ecommerce/skin-downloads/` followed by the returned lowercase SHA-256. Fetch the archive with one HTTPS GET using curl and the returned authorization in the X-Storefront-Download-Authorization header. Supply this header via protected stdin. Keep the grant out of chat, logs, command arguments, and project files. Disable curl configuration, fail on HTTP errors, require HTTP 200, and leave redirect following off. Write to a fresh temporary file. Request a fresh grant after expiry. Do not invent URLs.
 
-Read `release-manifest.json` and verify every listed file's SHA-256 against the extracted bytes; reject missing or unexpected files apart from the manifest itself. These hashes detect inconsistency, not publisher authenticity: the manifest travels in the same archive. Keep the original archive, generation, and digest for reproducibility.
+A restricted workspace needs HTTPS access to api.insitusales.com for both downloads and publication. If the sandbox blocks this host, ask the workspace administrator to allow this exact domain in the organization's command-network policy. In Claude Chat or Cowork, an owner can add the host under Organization settings > Capabilities > Code execution > Additional allowed domains. Start a new chat after the change. In managed Codex deployments, ask the owner to allow this host in the active network policy. Use the existing policy when the host is already reachable.
+
+Verify the total byte count and SHA-256 before extracting the archive. Inspect archive entries before extraction: reject absolute or parent-traversing paths, duplicate paths, links, and special files. Extract into a new empty directory without overwriting existing work. Do not start downloaded scripts during extraction.
+
+Read `release-manifest.json` and verify every listed file's SHA-256 against the extracted bytes; reject missing or unexpected files apart from the manifest itself. These hashes detect inconsistency, not publisher authenticity: the manifest travels in the same archive. Keep the original archive, revision, and digest for reproducibility.
 
 Read the included README, toolchain metadata and package scripts before running commands. After dependency installation is approved, use the declared package manager and frozen lockfile. Dependency installation can start package scripts; downloading source alone grants no permission for installation or script execution.
 

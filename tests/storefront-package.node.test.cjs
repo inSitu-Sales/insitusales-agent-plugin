@@ -135,20 +135,18 @@ test("the skill locates maintained template source without replacing service dis
     path.join(skillDirectory, "templates.md"),
     "utf8",
   );
-  assert.match(
-    reference,
-    /https:\/\/storage\.googleapis\.com\/insitusalesfront-skin-templates\/templates\/default\/source\.tar\.gz/,
-  );
-  assert.match(reference, /shared business core/);
+  assert.match(reference, /listStorefrontSkins/);
+  assert.match(reference, /getStorefrontSkinSource/);
+  assert.doesNotMatch(reference, /storage\.googleapis\.com/);
   assert.match(reference, /release-manifest\.json/);
   assert.match(reference, /SHA-256/);
-  assert.match(reference, /generation/);
+  assert.match(reference, /X-Storefront-Download-Authorization/);
   assert.match(reference, /empty directory/);
   assert.match(reference, /Do not start downloaded scripts during extraction/);
   assert.match(reference, /frozen lockfile/);
   assert.match(reference, /do not invent/i);
   assert.match(skill, /Preserve the shared commerce workflows/);
-  assert.match(reference, /not a company deployment/);
+
 });
 
 test("discovery has a concrete entry point without a copied operation catalog", () => {

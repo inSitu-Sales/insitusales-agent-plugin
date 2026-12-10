@@ -6,7 +6,7 @@
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Administrator tools                 | The authenticated inSitu MCP connection's tool list, descriptions, and input schemas                         |
 | Production buyer GraphQL            | https://api.insitusales.com/api/v1/b2b-ecommerce/graphql                                                     |
-| Default editable source             | https://storage.googleapis.com/insitusalesfront-skin-templates/templates/default/source.tar.gz               |
+| Current editable skins             | Authenticated connector: listStorefrontSkins and getStorefrontSkinSource               |
 | Runtime, transport, and composition | The downloaded template's README, configuration examples, package scripts, shared client, and tests          |
 | Publication transport               | [upload.md](upload.md): `curl` to the fixed inSitu publication endpoint |
 
