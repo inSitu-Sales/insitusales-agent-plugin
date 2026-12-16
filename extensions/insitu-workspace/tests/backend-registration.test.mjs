@@ -24,12 +24,11 @@ test('backend registration preserves legacy tools, scopes display results, and o
     const context = {
       process: { env: { MCP_WORKSPACE_EXTENSION_ENABLED: String(enabled) } },
       McpError: class extends Error {},
-      Server: FakeServer, readFileSync: () => '<!doctype html><title>Workspace</title>', join, __dirname: '/mcp',
+      Server: FakeServer, readFileSync: () => '<!doctype html><html lang="en"><title>Workspace</title></html>', join, __dirname: '/mcp',
       createWorkspaceExtension: extension.createWorkspaceExtension,
-      jwt: { verify: (token) => ({ company_id: token === 'account-two' ? 2 : 1 }) }, CONFIG: { jwt_encryption: 'test-only' },
-      isPublicationUser: () => false, storefrontQueries: {}, storefrontMutations: {}, storefrontActions: {}, storefrontTools: new Set(),
+      isPublicationUser: claims => claims.type === '2', storefrontQueries: {}, storefrontMutations: {}, storefrontActions: {}, storefrontTools: new Set(), skinCatalog: { tools: [] },
       DEFAULT_ALLOWED_QUERY_FIELDS: ['getAllCustomer'], DEFAULT_ALLOWED_MUTATION_FIELDS: ['createOrUpdateOrder'], DEFAULT_ALLOWED_OPERATION_TYPES: ['query', 'mutation'],
-      schema: {}, MCP_NAME: 'test', MCP_VERSION: '1', MCP_SERVER_INSTRUCTIONS: 'test',
+      schema: {}, MCP_NAME: 'test', MCP_VERSION: '1', MCP_SERVER_INSTRUCTIONS: 'test', MCP_SALES_INSTRUCTIONS: 'sales',
       ListToolsRequestSchema: 'list', CallToolRequestSchema: 'call', ListResourcesRequestSchema: 'resources', ReadResourceRequestSchema: 'read',
       buildToolRegistry: () => ({ tools: [{ name: 'graphql_query_getAllCustomer' }, { name: 'graphql_mutation_createOrUpdateOrder' }], buildOperation: () => { graphqlCalls++; throw new Error('legacy-dispatch-reached'); } }),
       createApolloClient: () => ({}), toolError: (error) => ({ isError: true, content: [{ type: 'text', text: error.message }] })
@@ -46,8 +45,18 @@ test('backend registration preserves legacy tools, scopes display results, and o
   const disabled = make(false)({ transportAuthToken: 'account-one' });
   assert.equal((await disabled.handlers.get('list')()).tools.length, 2);
   assert.equal(disabled.handlers.has('resources'), false);
-  const a = make(true)({ transportAuthToken: 'account-one' });
-  const b = make(true)({ transportAuthToken: 'account-two' });
+  const a = make(true)({ claims: { company_id: 1, type: '2' } });
+  const b = make(true)({ claims: { company_id: 2, type: '3' } });
+  assert.equal(a.options.instructions, 'test');
+  assert.equal(b.options.instructions, 'sales');
+  const mobileTools = (await b.handlers.get('list')()).tools;
+  const directory = mobileTools.find(tool => tool.name === extension.TOOL_NAME);
+  assert.doesNotMatch(directory.description, /B2B|storefront|ZIP/);
+  const uri = directory._meta.ui.resourceUri;
+  assert.notEqual(uri, extension.RESOURCE_URI);
+  const result = await b.handlers.get('read')({ params: { uri } });
+  assert.match(result.contents[0].text, /data-storefront="disabled"/);
+  await assert.rejects(b.handlers.get('read')({ params: { uri: extension.RESOURCE_URI } }));
   assert.equal((await a.handlers.get('list')()).tools.length, 3);
   assert.equal((await a.handlers.get('resources')()).resources[0].uri, extension.RESOURCE_URI);
   const request = { params: { name: 'openInSituPromptDirectory', arguments: {} } };

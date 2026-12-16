@@ -37,13 +37,18 @@ function validatePayload(name, args) {
 function createWorkspaceExtension(html, options = {}) {
   if (typeof html !== 'string' || !html.includes('<!doctype html>')) throw new Error('Build the inSitu workspace HTML before enabling the extension.');
   const scope = { companyId: options.companyId == null ? null : String(options.companyId) };
-  const resource = { uri: RESOURCE_URI, name: 'insitu-sales-workspace', title: 'inSitu Sales', mimeType: 'text/html;profile=mcp-app' };
+  const storefront = options.storefront !== false;
+  // Separate resource URIs keep hosts from reusing cached web prompts for mobile users.
+  const uri = storefront ? RESOURCE_URI : 'ui://insitu/prompts/sales-v1.html';
+  if (!storefront) html = html.replace('<html ', '<html data-storefront="disabled" ');
+  const resource = { uri, name: 'insitu-sales-workspace', title: 'inSitu Sales', mimeType: 'text/html;profile=mcp-app' };
   const tool = {
-    name: TOOL_NAME, title: 'Open inSitu Sales prompt directory', icons: [BRAND_ICON], description,
+    name: TOOL_NAME, title: 'Open inSitu Sales prompt directory', icons: [BRAND_ICON],
+    description: storefront ? description : 'Open the inSitu Sales prompt directory for customers, sales orders, invoices, sales insights, and catalog lookup. Choosing a prompt adds an editable, unsent draft to the chat input.',
     inputSchema: schemas[TOOL_NAME],
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false, idempotentHint: true },
     _meta: {
-      ui: { resourceUri: RESOURCE_URI },
+      ui: { resourceUri: uri },
       ...(options.entrypoints === false ? {} : { 'openai/ui': { entrypoints: [{ type: 'global' }, { type: 'thread' }] } }),
     },
   };
@@ -59,7 +64,7 @@ function createWorkspaceExtension(html, options = {}) {
         };
       } catch (error) { return { isError: true, content: [{ type: 'text', text: error.message }] }; }
     },
-    read(uri) { if (uri !== RESOURCE_URI) throw new Error('Unknown workspace resource'); return { contents: [{ ...resource, text: html, _meta: { ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } }, 'openai/ui': { availableDisplayModes: ['inline', 'fullscreen'] } } }] }; }
+    read(uri) { if (uri !== resource.uri) throw new Error('Unknown workspace resource'); return { contents: [{ ...resource, text: html, _meta: { ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } }, 'openai/ui': { availableDisplayModes: ['inline', 'fullscreen'] } } }] }; }
   };
 }
 module.exports = { createWorkspaceExtension, RESOURCE_URI, TOOL_NAME, BRAND_ICON, schemas, validatePayload, validate };

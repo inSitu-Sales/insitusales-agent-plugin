@@ -47,7 +47,9 @@ const suggestions = [
 
 export function Home({ ready, drafting, onChoose }) {
   const dialog = useRef(null);
-  const storefront = suggestions.find(suggestion => suggestion.prompts);
+  const showStorefront = document.documentElement.dataset.storefront !== 'disabled';
+  const visible = showStorefront ? suggestions : suggestions.filter(suggestion => !suggestion.prompts);
+  const storefront = visible.find(suggestion => suggestion.prompts);
   function choosePrompt(prompt) {
     dialog.current.close();
     onChoose(prompt);
@@ -63,16 +65,16 @@ export function Home({ ready, drafting, onChoose }) {
     <div className="home-intro">
       <span className="home-eyebrow">AI FOR WHOLESALE DISTRIBUTION</span>
       <h1>Your wholesale business.<br className="home-mobile-break"/> One conversation.</h1>
-      <p>Look up customer accounts, prepare orders and invoices, and check inventory.<br className="home-desktop-break"/> Improve your B2B eCommerce storefront—all through inSitu Sales.</p>
+      <p>Look up customer accounts, prepare orders and invoices, and check inventory.{storefront && <><br className="home-desktop-break"/> Improve your B2B eCommerce storefront—all through inSitu Sales.</>}</p>
     </div>
     <section className="suggestions" aria-label="Things you can do with inSitu Sales">
-      {suggestions.map(({ icon: Icon, ...suggestion }) => <button key={suggestion.title} type="button" className={`suggestion ${suggestion.color}`} aria-haspopup={suggestion.prompts ? 'dialog' : undefined} onClick={() => suggestion.prompts ? dialog.current.showModal() : onChoose(suggestion.prompt)} disabled={!suggestion.prompts && (!ready || drafting)}>
+      {visible.map(({ icon: Icon, ...suggestion }) => <button key={suggestion.title} type="button" className={`suggestion ${suggestion.color}`} aria-haspopup={suggestion.prompts ? 'dialog' : undefined} onClick={() => suggestion.prompts ? dialog.current.showModal() : onChoose(suggestion.prompt)} disabled={!suggestion.prompts && (!ready || drafting)}>
         <span className="suggestion-icon"><Icon size={23} weight="regular"/></span>
         <span className="suggestion-copy"><strong>{suggestion.title}</strong><span>{suggestion.description}</span></span>
         {suggestion.prompts ? <CaretRight className="suggestion-arrow" size={16} aria-hidden="true"/> : <ArrowUpRight className="suggestion-arrow" size={16} aria-hidden="true"/>}
       </button>)}
     </section>
-    <dialog ref={dialog} className="prompt-dialog" aria-labelledby="b2b-prompt-title" aria-describedby="b2b-prompt-description" onClick={closeFromBackdrop}>
+    {storefront && <dialog ref={dialog} className="prompt-dialog" aria-labelledby="b2b-prompt-title" aria-describedby="b2b-prompt-description" onClick={closeFromBackdrop}>
       <header className="prompt-dialog-header">
         <div><span className="home-eyebrow">INSITU SALES</span><h2 id="b2b-prompt-title">B2B eCommerce</h2></div>
         <button type="button" className="dialog-close" aria-label="Close B2B prompts" onClick={() => dialog.current.close()}><X size={20} aria-hidden="true"/></button>
@@ -84,7 +86,7 @@ export function Home({ ready, drafting, onChoose }) {
           <ArrowUpRight size={18} aria-hidden="true"/>
         </button>)}
       </div>
-    </dialog>
+    </dialog>}
     <p className="home-hint">Choose an idea to add it to your chat input. Make it your own, then send.</p>
   </main>;
 }
