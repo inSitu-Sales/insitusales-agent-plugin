@@ -12,7 +12,7 @@ await mkdir(join(marketplace, '.agents/plugins'), { recursive: true });
 const writeJson = (path, value) => writeFile(path, JSON.stringify(value, null, 2) + '\n');
 const ui = await readFile(join(root, 'dist/workspace.html'), 'utf8');
 await writeFile(join(plugin, 'ui/workspace.html'), ui);
-await cp(join(sourcePlugin, 'assets'), join(plugin, 'assets'), { recursive: true });
+await cp(join(root, '../../openai-plugin/assets'), join(plugin, 'assets'), { recursive: true });
 await cp(join(root, 'assets/insitu-mark.png'), join(plugin, 'assets/insitu-mark.png'));
 await cp(join(sourcePlugin, 'skills'), join(plugin, 'skills'), { recursive: true });
 await build({

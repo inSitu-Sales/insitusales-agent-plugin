@@ -75,8 +75,8 @@ test('the OpenAI skill routes ZIP requests to its upload procedure without requi
   assert.match(description, /publish.*ZIP/i);
   assert.match(description, /subir.*ZIP/i);
   assert.match(skill, /Publish with \[the upload procedure\]\(upload\.md\)/);
-  assert.match(skill, /Do not start or install a local MCP/);
-  assert.match(skill, /direct header option when protected stdin is unavailable/);
+  assert.match(skill, /Do not run a local MCP/);
+  assert.match(skill, /protected header/);
   assert.doesNotMatch(skill, /then call publishStorefrontRelease/);
 });
 

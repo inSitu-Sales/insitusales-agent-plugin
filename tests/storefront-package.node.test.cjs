@@ -83,7 +83,7 @@ test("authoring has no account-eligibility preflight and leaves authorization to
   assert.match(skill, /server enforces.*administrator.*hostname ownership/i);
   assert.match(skill, /call getStorefrontCompany/);
   assert.match(skill, /Node\.js/);
-  assert.match(skill, /Do not install/);
+  assert.match(skill, /Do not add dependencies/);
   assert.match(skill, /denied.*stop|stop.*denied/i);
 });
 
@@ -93,7 +93,7 @@ test("the package keeps buyer commerce separate from administrator authorization
   assert.ok(skill.includes("not through MCP tools"));
   assert.match(skill, /Never request(?:\/| or )export the general plugin OAuth token/);
   assert.match(skill, /do not retry automatically/i);
-  assert.match(skill, /direct header option when protected stdin is unavailable/);
+  assert.match(skill, /protected header/);
   assert.doesNotMatch(skill, /graphql_(query|mutation)_b2b/);
   assert.doesNotMatch(skill, /testomer|testuser@test\.com|localhost:80/);
 });
@@ -104,7 +104,7 @@ test("publication guidance checks connectivity before requesting a grant", () =>
   const authorizationRequest = publication.indexOf("## Authorize the prepared artifact");
   assert.ok(connectionCheck >= 0);
   assert.ok(authorizationRequest > connectionCheck);
-  assert.match(publication, /same `curl` executable and execution permissions/);
+  assert.match(publication, /same HTTPS tool and execution permissions/);
   assert.match(publication, /request.*network.*permission/i);
   assert.match(publication, /policy.*denies/i);
   assert.match(publication, /does not prove.*publication/i);

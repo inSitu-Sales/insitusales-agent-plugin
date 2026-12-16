@@ -71,7 +71,7 @@ codex plugin marketplace add /path/to/insitusales-agent-plugin
 codex plugin add app-6a7ca3b899bc81918a6ab1af007a82d6@insitu-sales
 ```
 
-The OpenAI plugin connects to the production MCP over HTTPS. The backend serves the home page and its navigation entrypoints. After updating, restart the desktop app and start a new chat. Open **inSitu Sales** from the sidebar, or ask directly in chat to create your B2B storefront. Selecting a home-page suggestion prepares a draft in the native composer; send it to begin. Local storefront authoring and ZIP publication require file access and outbound HTTPS. Publication uses curl and a checksum tool; Node.js is needed only when required by the project toolchain. The remote interface does not require a local MCP process.
+The OpenAI plugin connects to the production MCP over HTTPS. The backend serves the home page and its navigation entrypoints. After updating, restart the desktop app and start a new chat. Open **inSitu Sales** from the sidebar, or ask directly in chat to create your B2B storefront. Selecting a home-page suggestion prepares a draft in the native composer; send it to begin. Local storefront authoring and ZIP publication require file access and outbound HTTPS. Publication uses HTTPS multipart support and a checksum tool; Node.js is needed only when required by the project toolchain. The remote interface does not require a local MCP process.
 
 ## Install In Claude Code
 
@@ -90,7 +90,7 @@ Reload plugins or start a new Claude Code session after installing:
 /reload-plugins
 ```
 
-The installed Claude plugin connects to the production MCP over HTTPS. Its storefront skill publishes a ZIP through chat with `curl` and a SHA-256 tool, following the skill's `upload.md`. The plugin bundles no script, because the Claude directory does not accept them. File access and outbound HTTPS are required. The remote connection owns account sign-in and artifact-scoped upload authorization; no local MCP server or project registry is started.
+The installed Claude plugin connects to the production MCP over HTTPS. Its storefront skill publishes a ZIP through chat with an authorized HTTPS tool and SHA-256 support, following the skill's `upload.md`. The plugin bundles no script, because the Claude directory does not accept them. File access and outbound HTTPS are required. The remote connection owns account sign-in and artifact-scoped upload authorization; no local MCP server or project registry is started.
 
 Claude Code can also read the shared project MCP config from `.mcp.json`.
 
@@ -217,7 +217,7 @@ Keep images and fonts outside `plugins/insitu-sales/`. Claude reviews that entir
 
 ## Storefront authoring
 
-The package includes `plugins/insitu-sales/skills/insitu-storefront-authoring/SKILL.md` and its `upload.md` procedure. In OpenAI, this skill handles authoring and publication of existing ZIP files with `curl`, without a bundled script; the remote MCP supplies company context and artifact-scoped authorization. Use this workflow in a local coding environment with file access, `curl`, ZIP creation, and outbound HTTPS; Node.js is needed only to build a template. The skill has no company allowlist or account-eligibility preflight. Backend administrator permission and hostname ownership remain authoritative for publication.
+The package includes `plugins/insitu-sales/skills/insitu-storefront-authoring/SKILL.md` and its `upload.md` procedure. In OpenAI, this skill handles authoring and publication of existing ZIP files with HTTPS multipart support, without a bundled script; the remote MCP supplies company context and artifact-scoped authorization. Use this workflow in a local coding environment with file access, HTTPS multipart support, ZIP creation, and outbound HTTPS; Node.js is needed only to build a template. The skill has no company allowlist or account-eligibility preflight. Backend administrator permission and hostname ownership remain authoritative for publication.
 
 The existing sales connection stays unchanged. ChatGPT web/mobile execution and Claude/Cursor skill discovery need separate acceptance testing. Updating this repository does not establish that an approved ChatGPT listing has imported the new skill package.
 
@@ -253,7 +253,7 @@ The UI source stays in this repository. Build and copy its presentation assets t
 
 ### Local storefront project references
 
-OpenAI and Claude installations connect only to the remote MCP. The shared authoring skill publishes with the documented `curl` steps in `upload.md` on every host, when the client supports local file and network execution. Clients without those capabilities can use remote sales tools, but cannot upload a ZIP from a local path.
+OpenAI and Claude installations connect only to the remote MCP. The shared authoring skill publishes with the transfer contract in `upload.md` on every host, when the client supports local file and network execution. Clients without those capabilities can use remote sales tools, but cannot upload a ZIP from a local path.
 
 The plugin no longer starts a local project registry. Existing records under `PLUGIN_DATA/storefronts-v1` remain on disk but are not read or migrated. Resume projects from their workspace folders and verify company context through the remote MCP. Files and authorization are checked again before upload; grants are never persisted. A user-requested retry after an unconfirmed result requires fresh authorization; uploads are never retried automatically.
 

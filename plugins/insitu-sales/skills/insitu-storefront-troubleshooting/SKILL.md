@@ -5,7 +5,7 @@ description: Diagnose configuration and unexpected behavior in an existing inSit
 
 # Diagnose B2B storefront settings
 
-Explain existing storefront behavior in the user's language. This workflow reads configuration; it does not change settings or rebuild a storefront. Remote MCP access is enough. Do not require desktop execution, local files, curl, an upload preflight, a project workspace, or publication approval.
+Explain existing storefront behavior in the user's language. This workflow reads configuration; it does not change settings or rebuild a storefront. Remote MCP access is enough. Do not require desktop execution, local files, an upload preflight, a project workspace, or publication approval.
 
 ## Read the current configuration
 

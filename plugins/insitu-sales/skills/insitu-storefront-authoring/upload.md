@@ -1,6 +1,6 @@
 # Upload procedure
 
-This procedure publishes a storefront ZIP from chat. It requires `curl`, a SHA-256 tool, file access, and outbound HTTPS.
+Use an authorized HTTPS tool that can read the local ZIP, send multipart files, protect sensitive headers, and turn off redirects and retries. Keep TLS verification on.
 
 The only endpoint is `https://api.insitusales.com/api/v1/b2b-ecommerce/authorized-releases`. Never send the grant anywhere else, follow redirects, or turn off TLS verification.
 
@@ -8,52 +8,36 @@ The only endpoint is `https://api.insitusales.com/api/v1/b2b-ecommerce/authorize
 
 A clear request to publish the selected project authorizes preparing and uploading its current build to the verified company storefront. Respect preparation-only requests and requests to wait. If publication intent is missing, ask once using the project name and destination. Renew approval only if the destination or agreed scope changes. Package the reviewed static build rather than its source; exclude credentials and development files. The remote MCP cannot read a local filesystem path.
 
-Before publication, read [publication environment and connection diagnostics](connection.md). Confirm file and network execution, curl, and a checksum tool before requesting a grant. Check connectivity with the same `curl` executable and execution permissions intended for upload. A successful check does not prove publication readiness. If blocked, request narrowly scoped network execution permission when allowed. Stop if policy denies access. Do not bypass restrictions or turn off TLS verification.
+Read [connection diagnostics](connection.md). If any capability is missing, stop before requesting a grant. Explain the limitation and preserve the ZIP. If allowed, request narrowly scoped network permission. Stop if policy denies access. Do not bypass restrictions.
 
 Never switch to ChatGPT Sites or another hosting provider, change the registered domain, or modify DNS or certificates to work around publication failures. Alternative hosting needs a separate explicit user request.
 
 ## Prepare
 
-The ZIP must be a regular file of at most 10 MiB with `index.html` at its root. Compute the lowercase hexadecimal SHA-256 digest and the exact byte size:
-
-```text
-shasum -a 256 <ZIP>      (or: sha256sum <ZIP>)
-wc -c < <ZIP>
-```
-
-These are the `digest` and `size` for `authorizeStorefrontUpload`.
+The ZIP must be a regular file of at most 10 MiB with `index.html` at its root. Validate the archive and compute its lowercase hexadecimal SHA-256 digest and exact size in bytes.
 
 ## Check the connection
 
-```text
-curl --silent --show-error --head --connect-timeout 10 --max-time 15 --dump-header - --output /dev/null --write-out "\nHTTP_STATUS=%{http_code}\n" https://api.insitusales.com/api/v1/b2b-ecommerce/authorized-releases
-```
-
-Continue only on HTTP 2xx with curl exit code zero. For any other result, automatically follow [connection diagnostics](connection.md) before requesting user intervention. Stop before requesting a grant or uploading until the check succeeds. A permitted diagnostic recheck after a permission or network correction is separate from an upload retry.
+Send a credential-free HEAD request to the fixed endpoint with the same HTTPS tool and execution permissions intended for upload. Use a short timeout and reject redirects. Continue only on a completed HTTP 2xx response. This check does not prove publication readiness. On failure, stop before requesting a grant and follow [connection diagnostics](connection.md).
 
 ## Authorize the prepared artifact
-
-Choose the header delivery method before requesting the grant. Use protected stdin if the runner can write and close it. Otherwise use the direct header below. The direct option can record the grant in execution logs. A request to publish already authorizes this option. Continue without stdin diagnostics or an extra confirmation.
 
 After publication approval and a successful connection check, call authorizeStorefrontUpload with only the prepared `digest` and `size`. The server resolves the authenticated company and canonical hostname. It verifies administrator permission and ownership and issues a single-use grant for this ZIP that expires in ten minutes. Never request or export the general plugin OAuth token. Pass the returned grant unchanged.
 
 ## Publish
 
-Before sending, confirm that the grant's `uploadUrl` equals the endpoint above, `expiresAt` is in the future, and `digest` and `size` equal a fresh digest and size of the ZIP. Otherwise stop: no upload was attempted, and a new preparation and authorization are needed.
+Before sending, confirm that the grant's `uploadUrl` equals the fixed endpoint, `expiresAt` is in the future, and `digest` and `size` equal a fresh digest and size of the ZIP. Otherwise stop: no upload was attempted, and a new preparation and authorization are needed.
 
-For protected stdin, use `curl` 7.55 or later and replace the header option below with `--header @-`. Write the complete header line and newline, then **close stdin immediately**. Closing sends EOF so curl can start the request.
+Confirm that the hostname matches the approved storefront and the authorization is present. Stop on any mismatch. Send one HTTPS multipart POST to the verified endpoint. Use these exact fields.
 
-```text
-curl --silent --show-error --max-time 120 --request POST \
-  --header 'X-Storefront-Upload-Authorization: <grant.authorization>' \
-  --form-string "hostname=<grant.hostname>" \
-  --form-string "digest=<grant.digest>" \
-  --form "archive=@<ZIP>;type=application/zip;filename=storefront.zip" \
-  --dump-header - \
-  https://api.insitusales.com/api/v1/b2b-ecommerce/authorized-releases
-```
+| Location | Name | Value |
+| --- | --- | --- |
+| Protected header | X-Storefront-Upload-Authorization | The grant’s `authorization` value |
+| Text field | hostname | The verified hostname |
+| Text field | digest | The verified SHA-256 digest |
+| File field | archive | The unchanged ZIP as storefront.zip with type `application/zip` |
 
-Send one multipart request. For the direct option, substitute the grant in the header using the runner's argument API or quote it for the active shell. Quote the ZIP path and other values for that shell too. Keep the grant and full command out of chat and saved files. Disable shell tracing and verbose HTTP output. Do not follow redirects or retry automatically. If input or execution fails, report the step and whether the outcome is known. Confirm the first process has stopped before any user-approved retry.
+Use a protected header input. Keep the grant out of chat, arguments, files, and logs. If using a protected input stream, close it immediately after writing the header so the request can start. Disable verbose output. Do not follow redirects or retry automatically. Use a bounded timeout and confirm the first attempt has stopped before a user-approved retry.
 
 ## Read the result
 

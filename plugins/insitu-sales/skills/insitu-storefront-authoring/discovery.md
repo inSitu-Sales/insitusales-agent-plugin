@@ -8,38 +8,13 @@
 | Production buyer GraphQL            | https://api.insitusales.com/api/v1/b2b-ecommerce/graphql                                                     |
 | Current editable skins             | Authenticated connector: listStorefrontSkins and getStorefrontSkinSource               |
 | Runtime, transport, and composition | The downloaded template's README, configuration examples, package scripts, shared client, and tests          |
-| Publication transport               | [upload.md](upload.md): `curl` to the fixed inSitu publication endpoint |
+| Publication transport               | [upload.md](upload.md): HTTPS multipart POST to the fixed inSitu publication endpoint |
 
 Use the production buyer GraphQL endpoint for storefront authoring, local previews, and release builds. A localhost preview still uses production. Use a staging or local endpoint only for an explicitly requested test and restore the production configuration before preview handoff or release. Never forward administrator OAuth credentials to buyer commerce.
 
 ## Follow the schema, not a frozen operation list
 
-Send a JSON POST containing this introspection query to the selected GraphQL endpoint. Production supports anonymous schema discovery; introspection executes no commerce operations.
-
-```graphql
-query DiscoverStorefront {
-  __schema {
-    queryType {
-      name
-      fields(includeDeprecated: true) {
-        name
-        description
-        isDeprecated
-        deprecationReason
-      }
-    }
-    mutationType {
-      name
-      fields(includeDeprecated: true) {
-        name
-        description
-        isDeprecated
-        deprecationReason
-      }
-    }
-  }
-}
-```
+Use anonymous GraphQL introspection over HTTPS with a JSON POST. Request the name and fields of both queryType and mutationType from `__schema`. Set `includeDeprecated` to true and inspect each field’s name, description, isDeprecated and deprecationReason. Schema discovery executes no commerce operations.
 
 Then use `__type(name: ...)` for the discovered roots and relevant returned/input types. Read field and argument descriptions, `defaultValue`, enum values, and deprecations; follow `type`/`ofType` through list and non-null wrappers to their named types. Inspect nested fields before constructing a selection. Query only what the requested experience needs; new operations are discovered here without updating this guide.
 

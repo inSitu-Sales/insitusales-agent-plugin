@@ -34,10 +34,27 @@ test('Claude ZIP publication uses documented steps without a script, local MCP t
   assert.doesNotMatch(skill, /upload-storefront|node <helper-path>|bundled script/);
   const manual = await readFile(new URL('skills/insitu-storefront-authoring/upload.md', plugin), 'utf8');
   assert.match(manual, /https:\/\/api\.insitusales\.com\/api\/v1\/b2b-ecommerce\/authorized-releases/);
-  assert.match(manual, /--header @-/);
+  assert.match(manual, /protected header/);
   assert.match(manual, /X-Storefront-Upload-Authorization/);
-  assert.match(skill, /Do not start or install a local MCP/);
+  assert.match(skill, /Do not run a local MCP/);
   assert.match(manual, /## Check the connection/);
-  assert.match(manual, /--header 'X-Storefront-Upload-Authorization: <grant.authorization>'/);
+  assert.match(manual, /one HTTPS multipart POST/);
   assert.doesNotMatch(skill, /prepareStorefrontRelease|publishStorefrontRelease|registerStorefrontProject|listStorefrontProjects|local MCP transport/);
+});
+
+test('shared plugin describes transfer capabilities without executable examples', async () => {
+  for (const name of await readdir(plugin, { recursive: true })) {
+    if (!name.endsWith('.md')) continue;
+    const text = await readFile(new URL(name, plugin), 'utf8');
+    assert.doesNotMatch(text, /\bcurl\b|```|direct header/i, name);
+  }
+  const guide = await readFile(new URL('skills/insitu-storefront-authoring/upload.md', plugin), 'utf8');
+  const [before, after] = guide.split('## Authorize the prepared artifact');
+  assert.match(before, /multipart/);
+  assert.match(before, /stop before requesting a grant/i);
+  assert.match(before, /credential-free HEAD/);
+  assert.match(after, /authorizeStorefrontUpload/);
+  assert.match(after, /Do not follow redirects or retry automatically/);
+  assert.match(after, /activation_pending/);
+  assert.match(after, /activation_unconfirmed/);
 });

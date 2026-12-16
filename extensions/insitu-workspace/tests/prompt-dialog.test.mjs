@@ -9,12 +9,13 @@ import { build } from 'esbuild';
 const require = createRequire(import.meta.url);
 const result = await build({
   entryPoints:[fileURLToPath(new URL('../web/home.jsx', import.meta.url))],
+  banner:{js:"export const document = {documentElement: {dataset: {storefront: 'enabled'}}};"},
   bundle:true, write:false, platform:'node', format:'esm', jsx:'automatic',
   plugins:[{name:'shared-react',setup(build){
     build.onResolve({filter:/^react(?:\/.*)?$/}, args=>({path:pathToFileURL(require.resolve(args.path)).href,external:true}));
   }}],
 });
-const {Home} = await import(`data:text/javascript;base64,${Buffer.from(result.outputFiles[0].text).toString('base64')}`);
+const {Home, document} = await import(`data:text/javascript;base64,${Buffer.from(result.outputFiles[0].text).toString('base64')}`);
 
 test('B2B offers exactly two prompts in an initially closed, labelled native dialog', () => {
   const html = renderToStaticMarkup(React.createElement(Home,{ready:true,drafting:false,onChoose(){}}));
@@ -38,4 +39,11 @@ test('B2B prompt choices remain disabled until the host is ready or while drafti
     assert.equal(options.length,2);
     for(const [button] of options) assert.match(button,/disabled=""/);
   }
+});
+
+test('accounts without storefront access have no B2B prompts', t => {
+  document.documentElement.dataset.storefront = 'disabled';
+  t.after(() => { document.documentElement.dataset.storefront = 'enabled'; });
+  const html = renderToStaticMarkup(React.createElement(Home, {ready:true, drafting:false, onChoose(){}}));
+  assert.doesNotMatch(html, /aria-haspopup="dialog"|<dialog|Send the project ZIP/);
 });
