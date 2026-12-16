@@ -206,12 +206,14 @@ plugins/insitu-sales/mcp.json
 openai-plugin/plugin.json
 openai-plugin/mcp.json
 plugins/insitu-sales/README.md
-plugins/insitu-sales/assets/
+openai-plugin/assets/
 plugins/insitu-sales/skills/insitu-storefront-authoring/SKILL.md
 plugins/insitu-sales/skills/insitu-storefront-authoring/upload.md
 chatgpt-app-submission.json
 microsoft-365-copilot/
 ```
+
+Keep images and fonts outside `plugins/insitu-sales/`. Claude reviews that entire folder when the skills change. The OpenAI packager adds the artwork from `openai-plugin/assets/` to the ZIP and sets the Codex icon paths there. Cursor's marketplace references the same artwork.
 
 ## Storefront authoring
 

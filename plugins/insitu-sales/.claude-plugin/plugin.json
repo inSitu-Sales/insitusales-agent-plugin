@@ -7,7 +7,6 @@
     "url": "https://www.insitusales.com/"
   },
   "homepage": "https://www.insitusales.com/",
-  "icon": "./assets/logo.png",
   "privacyPolicyUrl": "https://www.insitusales.com/en/end-user-license-agreement/",
   "license": "Apache-2.0",
   "keywords": [

@@ -22,8 +22,6 @@
     "privacyPolicyURL": "https://www.insitusales.com/en/end-user-license-agreement/",
     "termsOfServiceURL": "https://www.insitusales.com/en/end-user-license-agreement/",
     "brandColor": "#2395F6",
-    "composerIcon": "./assets/icon.png",
-    "logo": "./assets/logo.png",
     "defaultPrompt": [
       "Show me today’s invoices",
       "What were my top-selling products last week?",

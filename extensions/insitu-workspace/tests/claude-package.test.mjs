@@ -1,8 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 
 const plugin = new URL('../../../plugins/insitu-sales/', import.meta.url);
+
+test('Claude marketplace ships no artwork or fonts alongside the skills', async () => {
+  const marketplace = JSON.parse(await readFile(new URL('../../../.claude-plugin/marketplace.json', import.meta.url), 'utf8'));
+  const entry = marketplace.plugins.find(item => item.name === 'insitu-sales');
+  assert.equal(entry.source, './plugins/insitu-sales');
+  const manifest = JSON.parse(await readFile(new URL('.claude-plugin/plugin.json', plugin), 'utf8'));
+  for (const metadata of [marketplace.metadata, entry, manifest]) {
+    assert.equal(metadata.icon, undefined);
+    assert.equal(metadata.logo, undefined);
+  }
+  const files = await readdir(plugin, { recursive: true });
+  assert.deepEqual(files.filter(file => /\.(png|jpe?g|svgz?|webp|gif|ico|bmp|avif|tiff?|woff2?|ttf|ttc|otf|eot)$/i.test(file)), []);
+});
 
 test('Claude connects only to the production HTTPS MCP', async () => {
   const manifest = JSON.parse(await readFile(new URL('.claude-plugin/plugin.json', plugin), 'utf8'));

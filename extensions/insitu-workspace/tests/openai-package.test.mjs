@@ -47,6 +47,11 @@ test('the OpenAI archive contains skills without scripts or command MCP manifest
   const original = JSON.parse(await readFile(new URL('.codex-plugin/plugin.json', plugin), 'utf8'));
   assert.equal(manifest.name, original.name);
   assert.equal(manifest.version, original.version);
+  const portableInterface = readJson('plugin.json').extensions['com.openai'].interface;
+  for (const field of ['composerIcon', 'logo']) {
+    assert.equal(manifest.interface[field], portableInterface[field]);
+    assert.ok(entries.includes(portableInterface[field].replace(/^\.\//, '')));
+  }
   for (const file of ['mcp.json', manifest.mcpServers.replace(/^\.\//, '')]) {
     assert.deepEqual(Object.keys(readJson(file).mcpServers), ['insitu_sales']);
     assert.doesNotMatch(JSON.stringify(readJson(file)), /"command"|"stdio"/);
